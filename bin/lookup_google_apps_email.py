@@ -16,15 +16,14 @@ from googleapiclient import errors
 from google.oauth2.service_account import Credentials
 
 SERVICE_ACCOUNT_FILE = '/etc/mysociety/google_apps_api_key.json'
-DELEGATE_USER = 'api-target-user@mysociety.org'
+KNOWN_GROUP = 'sysadmin@mysociety.org'
 
 def lookup_user( addr ):
     "Look up a user by one of its email addresses."
 
     credentials = Credentials.from_service_account_file(
         SERVICE_ACCOUNT_FILE,
-        scopes=['https://www.googleapis.com/auth/admin.directory.user.readonly'],
-        subject=DELEGATE_USER)
+        scopes=['https://www.googleapis.com/auth/admin.directory.user.readonly'])
 
     useradmin = build('admin', 'directory_v1', credentials=credentials)
 
@@ -44,8 +43,7 @@ def lookup_group( addr ):
 
     credentials = Credentials.from_service_account_file(
         SERVICE_ACCOUNT_FILE,
-        scopes=['https://www.googleapis.com/auth/admin.directory.group.readonly'],
-        subject=DELEGATE_USER)
+        scopes=['https://www.googleapis.com/auth/admin.directory.group.readonly'])
 
     groupadmin = build('admin', 'directory_v1', credentials=credentials)
 
@@ -67,7 +65,7 @@ if len(sys.argv) != 2:
 
 ### Test lookup on known address; if this fails, the API isn't working.
 ### We get a 403 both for failed calls and for unknown users >:-|
-if not lookup_user(DELEGATE_USER):
+if not lookup_group(KNOWN_GROUP):
     sys.stderr.write("%s: API not working\n" % sys.argv[0])
     exit(2)
 

@@ -7,12 +7,10 @@ from googleapiclient.discovery import build
 from google.oauth2.service_account import Credentials
 
 SERVICE_ACCOUNT_FILE = '/etc/mysociety/google_apps_api_key.json'
-DELEGATE_USER = 'api-target-user@mysociety.org'
 
 credentials = Credentials.from_service_account_file(
         SERVICE_ACCOUNT_FILE,
-        scopes=['https://www.googleapis.com/auth/admin.directory.user.readonly'],
-        subject=DELEGATE_USER)
+        scopes=['https://www.googleapis.com/auth/admin.directory.user.readonly'])
 
 useradmin = build('admin', 'directory_v1', credentials=credentials)
 
@@ -30,7 +28,7 @@ def sort_in_order(i):
     except:
         return float('inf')
 
-response = useradmin.users().list(customer='my_customer').execute()
+response = useradmin.users().list(domain='mysociety.org').execute()
 x = defaultdict(list)
 [x[r['orgUnitPath']].append(r) for r in response['users']]
 for unit in sorted(x, key=sort_in_order):
@@ -43,8 +41,7 @@ for unit in sorted(x, key=sort_in_order):
 
 credentials = Credentials.from_service_account_file(
         SERVICE_ACCOUNT_FILE,
-        scopes=['https://www.googleapis.com/auth/admin.directory.group.readonly'],
-        subject=DELEGATE_USER)
+        scopes=['https://www.googleapis.com/auth/admin.directory.group.readonly'])
 
 groupadmin = build('admin', 'directory_v1', credentials=credentials)
 
